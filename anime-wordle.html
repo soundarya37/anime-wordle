@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AniDle — Daily Anime Guessing Game</title>
+<style>
+  :root{
+    --bg1:#0f0c1d;
+    --bg2:#1a1330;
+    --card:#1e1836;
+    --card2:#241d40;
+    --border:#352a58;
+    --text:#f1edff;
+    --muted:#a89bd1;
+    --accent:#ff5da2;
+    --accent2:#7c5cff;
+    --green:#3fbf6f;
+    --yellow:#e0b93f;
+    --gray:#4a4368;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 15% 0%, rgba(124,92,255,0.25), transparent 45%),
+      radial-gradient(circle at 90% 10%, rgba(255,93,162,0.2), transparent 40%),
+      linear-gradient(180deg, var(--bg1), var(--bg2));
+    color:var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    padding:20px 12px 60px;
+  }
+  .wrap{max-width:760px;margin:0 auto;}
+  header{text-align:center;margin-bottom:18px;}
+  .logo{
+    font-size:2.4rem;
+    font-weight:800;
+    letter-spacing:1px;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    margin:0;
+  }
+  .tagline{color:var(--muted);margin:6px 0 0;font-size:.95rem;}
+  .modebar{
+    display:flex;justify-content:center;gap:8px;margin:16px 0;flex-wrap:wrap;
+  }
+  .modebtn{
+    background:var(--card);
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:8px 16px;
+    border-radius:999px;
+    cursor:pointer;
+    font-size:.85rem;
+    transition:all .15s ease;
+  }
+  .modebtn.active{
+    background:linear-gradient(90deg,var(--accent2),var(--accent));
+    border-color:transparent;
+    font-weight:600;
+  }
+  .modebtn:hover{transform:translateY(-1px);}
+  .panel{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:18px;
+    margin-bottom:16px;
+  }
+  .searchrow{display:flex;gap:8px;}
+  input[type=text]{
+    flex:1;
+    background:var(--card2);
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:12px 14px;
+    border-radius:10px;
+    font-size:1rem;
+    outline:none;
+  }
+  input[type=text]:focus{border-color:var(--accent2);}
+  button.go{
+    background:linear-gradient(90deg,var(--accent2),var(--accent));
+    border:none;
+    color:#fff;
+    padding:0 20px;
+    border-radius:10px;
+    font-weight:700;
+    cursor:pointer;
+    font-size:1rem;
+  }
+  button.go:disabled{opacity:.4;cursor:not-allowed;}
+  .meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:var(--muted);font-size:.85rem;}
+  .guessesleft{font-weight:700;color:var(--text);}
+  .legend{font-size:.75rem;color:var(--muted);margin-top:8px;line-height:1.5;}
+  .legend b{color:var(--text);}
+  table{width:100%;border-collapse:separate;border-spacing:0 6px;margin-top:6px;}
+  th{font-size:.7rem;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);text-align:center;padding:0 4px 4px;}
+  td{
+    text-align:center;
+    font-size:.78rem;
+    padding:10px 4px;
+    color:#0f0c1d;
+    font-weight:600;
+  }
+  td.title{
+    color:var(--text);
+    background:transparent !important;
+    font-weight:700;
+    text-align:left;
+    padding-left:8px;
+    font-size:.85rem;
+  }
+  .cell{border-radius:8px;}
+  .g{background:var(--green);color:#08240f;}
+  .y{background:var(--yellow);color:#241d02;}
+  .r{background:var(--gray);color:#efe9ff;}
+  .arrow{font-size:.9rem;margin-left:2px;}
+  #result{
+    text-align:center;
+    padding:18px;
+    border-radius:var(--radius);
+    margin-top:10px;
+    display:none;
+  }
+  #result.win{background:rgba(63,191,111,0.15);border:1px solid var(--green);}
+  #result.lose{background:rgba(255,93,162,0.12);border:1px solid var(--accent);}
+  #result h2{margin:0 0 6px;}
+  #result p{color:var(--muted);margin:4px 0 12px;}
+  .sharebtn{
+    background:var(--card2);
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:10px 18px;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:600;
+  }
+  .sharebtn:hover{border-color:var(--accent2);}
+  .footer-note{text-align:center;color:var(--muted);font-size:.75rem;margin-top:30px;line-height:1.6;}
+  .howto{
+    background:var(--card2);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:16px;
+    margin-bottom:16px;
+    font-size:.85rem;
+    color:var(--muted);
+    line-height:1.6;
+  }
+  .howto b{color:var(--text);}
+  .streakrow{display:flex;gap:10px;justify-content:center;margin-bottom:14px;flex-wrap:wrap;}
+  .stat{
+    background:var(--card2);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:8px 14px;
+    text-align:center;
+    min-width:80px;
+  }
+  .stat .num{font-size:1.2rem;font-weight:800;color:var(--accent);}
+  .stat .lbl{font-size:.65rem;color:var(--muted);text-transform:uppercase;}
+  @media(max-width:520px){
+    td{font-size:.65rem;padding:8px 2px;}
+    td.title{font-size:.72rem;}
+    th{font-size:.58rem;}
+    .logo{font-size:1.9rem;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="logo">アニDle · AniDle</p>
+    <p class="tagline">Guess the anime in 8 tries — one new puzzle every day 🎌</p>
+  </header>
+
+  <div class="modebar">
+    <button class="modebtn active" id="btnDaily">🗓️ Daily Puzzle</button>
+    <button class="modebtn" id="btnPractice">🎲 Practice (Unlimited)</button>
+    <button class="modebtn" id="btnHow">❔ How to Play</button>
+  </div>
+
+  <div class="howto" id="howto" style="display:none;">
+    Type any anime title and submit a guess. After each guess you'll see how close you are on
+    <b>type</b>, <b>release year</b>, <b>episode count</b>, <b>studio</b>, <b>demographic</b>, <b>genres</b> and <b>MAL score</b>.
+    <br><br>
+    🟩 <b>Green</b> = exact match &nbsp; 🟨 <b>Yellow</b> = close / partial match &nbsp; ⬛ <b>Gray</b> = not a match.
+    <br>
+    For numbers, an arrow (↑/↓) tells you whether the answer is higher or lower than your guess.
+    You have <b>8 guesses</b> — good luck!
+  </div>
+
+  <div class="streakrow">
+    <div class="stat"><div class="num" id="statPlayed">0</div><div class="lbl">Played</div></div>
+    <div class="stat"><div class="num" id="statWins">0</div><div class="lbl">Wins</div></div>
+    <div class="stat"><div class="num" id="statStreak">0</div><div class="lbl">Streak</div></div>
+  </div>
+
+  <div class="panel">
+    <div class="meta">
+      <span id="modeLabel">Daily Puzzle #—</span>
+      <span class="guessesleft" id="guessesLeft">8 guesses left</span>
+    </div>
+    <div class="searchrow">
+      <input type="text" id="guessInput" placeholder="Type an anime title..." list="animeOptions" autocomplete="off">
+      <datalist id="animeOptions"></datalist>
+      <button class="go" id="guessBtn">Guess</button>
+    </div>
+    <div class="legend">Tip: start typing to see suggestions from the anime list.</div>
+
+    <table id="guessTable">
+      <thead>
+        <tr>
+          <th style="text-align:left;padding-left:8px;">Title</th>
+          <th>Type</th>
+          <th>Year</th>
+          <th>Eps</th>
+          <th>Studio</th>
+          <th>Demo</th>
+          <th>Genres</th>
+          <th>Score</th>
+        </tr>
+      </thead>
+      <tbody id="guessBody"></tbody>
+    </table>
+
+    <div id="result">
+      <h2 id="resultTitle"></h2>
+      <p id="resultSub"></p>
+      <button class="sharebtn" id="shareBtn">📋 Copy Result</button>
+    </div>
+  </div>
+
+  <p class="footer-note">
+    Built for anime fans · Data is approximate MAL-style metadata for gameplay purposes, not official records.<br>
+    New daily puzzle resets at midnight (your local time).
+  </p>
+</div>
+
+<script>
+/* ---------------- Anime Dataset ---------------- */
+const ANIME = [
+["Naruto",2002,"TV",220,"Studio Pierrot","Shonen",["Action","Adventure","Fantasy"],7.9],
+["Naruto: Shippuden",2007,"TV",500,"Studio Pierrot","Shonen",["Action","Adventure","Fantasy"],8.2],
+["One Piece",1999,"TV",1100,"Toei Animation","Shonen",["Action","Adventure","Fantasy"],8.7],
+["Death Note",2006,"TV",37,"Madhouse","Shonen",["Mystery","Psychological","Supernatural","Thriller"],8.6],
+["Fullmetal Alchemist: Brotherhood",2009,"TV",64,"Bones","Shonen",["Action","Adventure","Drama","Fantasy"],9.1],
+["Fullmetal Alchemist",2003,"TV",51,"Bones","Shonen",["Action","Adventure","Drama","Fantasy"],8.1],
+["Attack on Titan",2013,"TV",25,"Wit Studio","Shonen",["Action","Drama","Fantasy","Mystery"],8.5],
+["My Hero Academia",2016,"TV",13,"Bones","Shonen",["Action","Comedy","Super Power"],7.9],
+["Demon Slayer: Kimetsu no Yaiba",2019,"TV",26,"ufotable","Shonen",["Action","Fantasy","Historical"],8.5],
+["Jujutsu Kaisen",2020,"TV",24,"MAPPA","Shonen",["Action","Fantasy","Horror"],8.6],
+["One Punch Man",2015,"TV",12,"Madhouse","Seinen",["Action","Comedy","Super Power"],8.5],
+["Tokyo Ghoul",2014,"TV",12,"Studio Pierrot","Seinen",["Action","Horror","Psychological"],7.8],
+["Hunter x Hunter (2011)",2011,"TV",148,"Madhouse","Shonen",["Action","Adventure","Fantasy"],9.0],
+["Cowboy Bebop",1998,"TV",26,"Sunrise","Seinen",["Action","Adventure","Sci-Fi"],8.8],
+["Neon Genesis Evangelion",1995,"TV",26,"Gainax","none",["Drama","Mecha","Psychological","Sci-Fi"],8.5],
+["Steins;Gate",2011,"TV",24,"White Fox","none",["Sci-Fi","Thriller"],9.0],
+["Code Geass",2006,"TV",25,"Sunrise","none",["Action","Drama","Mecha","Sci-Fi"],8.7],
+["Fairy Tail",2009,"TV",175,"A-1 Pictures","Shonen",["Action","Adventure","Fantasy"],7.6],
+["Bleach",2004,"TV",366,"Studio Pierrot","Shonen",["Action","Adventure","Supernatural"],7.9],
+["Dragon Ball Z",1989,"TV",291,"Toei Animation","Shonen",["Action","Adventure","Fantasy"],8.2],
+["Dragon Ball",1986,"TV",153,"Toei Animation","Shonen",["Action","Adventure","Fantasy","Comedy"],8.0],
+["Sword Art Online",2012,"TV",25,"A-1 Pictures","none",["Action","Adventure","Fantasy","Romance"],7.2],
+["Re:Zero − Starting Life in Another World",2016,"TV",25,"White Fox","none",["Drama","Fantasy","Psychological","Thriller"],8.3],
+["Violet Evergarden",2018,"TV",13,"Kyoto Animation","none",["Drama","Fantasy"],8.5],
+["Your Lie in April",2014,"TV",22,"A-1 Pictures","Shonen",["Drama","Music","Romance"],8.6],
+["Clannad",2007,"TV",23,"Kyoto Animation","none",["Drama","Romance","Slice of Life"],8.0],
+["Toradora!",2008,"TV",25,"J.C.Staff","none",["Comedy","Drama","Romance"],8.1],
+["K-On!",2009,"TV",13,"Kyoto Animation","none",["Comedy","Music","Slice of Life"],7.8],
+["The Melancholy of Haruhi Suzumiya",2006,"TV",14,"Kyoto Animation","none",["Comedy","Mystery","Sci-Fi","Supernatural"],7.8],
+["Spirited Away",2001,"Movie",1,"Studio Ghibli","none",["Adventure","Fantasy","Supernatural"],8.6],
+["Your Name",2016,"Movie",1,"CoMix Wave Films","none",["Drama","Romance","Supernatural"],8.9],
+["A Silent Voice",2016,"Movie",1,"Kyoto Animation","Shonen",["Drama"],8.9],
+["Weathering with You",2019,"Movie",1,"CoMix Wave Films","none",["Drama","Fantasy","Romance"],8.2],
+["Princess Mononoke",1997,"Movie",1,"Studio Ghibli","none",["Action","Adventure","Fantasy"],8.7],
+["Grave of the Fireflies",1988,"Movie",1,"Studio Ghibli","none",["Drama"],8.5],
+["Akira",1988,"Movie",1,"Tokyo Movie Shinsha","none",["Action","Sci-Fi","Horror"],8.1],
+["Ghost in the Shell",1995,"Movie",1,"Production I.G","none",["Action","Sci-Fi","Psychological"],8.5],
+["Mob Psycho 100",2016,"TV",12,"Bones","Seinen",["Action","Comedy","Supernatural"],8.6],
+["Vinland Saga",2019,"TV",24,"Wit Studio","Seinen",["Action","Adventure","Drama","Historical"],8.7],
+["Chainsaw Man",2022,"TV",12,"MAPPA","Shonen",["Action","Fantasy","Horror"],8.5],
+["Spy x Family",2022,"TV",12,"Wit Studio",  "Shonen",["Action","Comedy","Slice of Life"],8.6],
+["Haikyuu!!",2014,"TV",25,"Production I.G","Shonen",["Comedy","Drama","Sports"],8.5],
+["Kuroko's Basketball",2012,"TV",25,"Production I.G","Shonen",["Comedy","Sports"],7.9],
+["Slam Dunk",1993,"TV",101,"Toei Animation","Shonen",["Comedy","Drama","Sports"],8.6],
+["Sailor Moon",1992,"TV",200,"Toei Animation","Shojo",["Magic","Romance","Fantasy"],7.6],
+["Pokemon",1997,"TV",1000,"OLM","Kids",["Adventure","Fantasy","Comedy"],7.2],
+["Inuyasha",2000,"TV",167,"Sunrise","Shonen",["Action","Adventure","Fantasy","Romance"],7.9],
+["Rurouni Kenshin",1996,"TV",94,"Studio Deen","Shonen",["Action","Historical","Romance"],7.8],
+["Berserk",1997,"TV",25,"OLM","Seinen",["Action","Adventure","Drama","Fantasy","Horror"],8.5],
+["Trigun",1998,"TV",26,"Madhouse","Shonen",["Action","Adventure","Sci-Fi"],8.2],
+["Samurai Champloo",2004,"TV",26,"Manglobe","Seinen",["Action","Adventure","Historical"],8.5],
+["Elfen Lied",2004,"TV",13,"Arms","Seinen",["Action","Drama","Horror","Psychological"],7.5],
+["Monster",2004,"TV",74,"Madhouse","Seinen",["Drama","Mystery","Psychological","Thriller"],8.9],
+["Fruits Basket (2019)",2019,"TV",25,"TMS Entertainment","Shojo",["Drama","Romance","Supernatural"],8.4],
+["Ouran High School Host Club",2006,"TV",26,"Bones","Shojo",["Comedy","Romance"],8.1],
+["Nana",2006,"TV",47,"Madhouse","Shojo",["Drama","Music","Romance"],8.4],
+["Higurashi: When They Cry",2006,"TV",26,"Studio Deen","none",["Horror","Mystery","Psychological"],7.9],
+["Baccano!",2007,"TV",13,"Brain's Base","Seinen",["Action","Mystery","Historical"],8.4],
+["Durarara!!",2010,"TV",24,"Brain's Base","Seinen",["Action","Mystery","Supernatural"],8.0],
+["Angel Beats!",2010,"TV",13,"P.A. Works","none",["Action","Drama","Fantasy"],8.1],
+["No Game No Life",2014,"TV",12,"Madhouse","none",["Adventure","Comedy","Fantasy"],8.0],
+["Assassination Classroom",2015,"TV",22,"Lerche","Shonen",["Comedy","Action","Drama"],8.2],
+["The Promised Neverland",2019,"TV",12,"CloverWorks","Shonen",["Mystery","Horror","Thriller"],8.5],
+["Dr. Stone",2019,"TV",24,"TMS Entertainment","Shonen",["Adventure","Comedy","Sci-Fi"],8.2],
+["Black Clover",2017,"TV",170,"Studio Pierrot","Shonen",["Action","Comedy","Fantasy"],8.1],
+["The Seven Deadly Sins",2014,"TV",24,"A-1 Pictures","Shonen",["Action","Adventure","Fantasy"],7.7],
+["Overlord",2015,"TV",13,"Madhouse","none",["Action","Adventure","Fantasy"],7.9],
+["That Time I Got Reincarnated as a Slime",2018,"TV",24,"8bit","none",["Action","Adventure","Fantasy","Comedy"],8.0],
+["KonoSuba",2016,"TV",10,"Studio Deen","none",["Adventure","Comedy","Fantasy"],8.1],
+["The Rising of the Shield Hero",2019,"TV",25,"Kinema Citrus","none",["Action","Adventure","Fantasy"],7.5],
+["Made in Abyss",2017,"TV",13,"Kinema Citrus","Seinen",["Adventure","Drama","Fantasy","Mystery"],8.7],
+["A Place Further Than the Universe",2018,"TV",13,"Madhouse","none",["Adventure","Drama"],8.5],
+["March Comes in Like a Lion",2016,"TV",22,"Shaft","Seinen",["Drama","Slice of Life"],8.4],
+["Erased",2016,"TV",12,"A-1 Pictures","Seinen",["Mystery","Psychological","Thriller"],8.3],
+["Parasyte -the maxim-",2014,"TV",24,"Madhouse","Seinen",["Action","Horror","Psychological","Sci-Fi"],8.3],
+["Psycho-Pass",2012,"TV",22,"Production I.G","none",["Action","Psychological","Sci-Fi","Thriller"],8.3],
+["Terror in Resonance",2014,"TV",11,"MAPPA","none",["Mystery","Psychological","Thriller"],8.0],
+["Great Teacher Onizuka",1999,"TV",43,"Studio Pierrot","Shonen",["Comedy","Drama","Slice of Life"],8.7],
+["Beck",2004,"TV",26,"Madhouse","Shonen",["Drama","Music"],8.1],
+["Space Dandy",2014,"TV",26,"Bones","Seinen",["Action","Adventure","Comedy","Sci-Fi"],7.7],
+["Gurren Lagann",2007,"TV",27,"Gainax","Shonen",["Action","Adventure","Comedy","Mecha","Sci-Fi"],8.3],
+["FLCL",2000,"TV",6,"Gainax","none",["Comedy","Sci-Fi"],7.6],
+["Gintama",2006,"TV",201,"Sunrise","Shonen",["Action","Comedy","Sci-Fi"],8.9],
+["Kaguya-sama: Love is War",2019,"TV",12,"A-1 Pictures","Seinen",["Comedy","Psychological","Romance"],8.4],
+["Horimiya",2021,"TV",13,"CloverWorks","Shonen",["Comedy","Romance","Slice of Life"],8.1],
+["Wonder Egg Priority",2021,"TV",12,"CloverWorks","none",["Drama","Mystery","Psychological"],7.3],
+["86 Eighty-Six",2021,"TV",23,"A-1 Pictures","none",["Action","Drama","Mecha","Sci-Fi"],8.0],
+["Odd Taxi",2021,"TV",13,"OLM","none",["Drama","Mystery"],8.6],
+["Ranking of Kings",2021,"TV",23,"Wit Studio","none",["Adventure","Drama","Fantasy"],8.5],
+["Summer Time Rendering",2022,"TV",25,"OLM","Seinen",["Mystery","Supernatural","Thriller"],8.5],
+["Lycoris Recoil",2022,"TV",13,"A-1 Pictures","none",["Action","Slice of Life"],7.8],
+["The Eminence in Shadow",2022,"TV",20,"Nexus","none",["Action","Comedy","Fantasy"],7.6],
+["Mushoku Tensei: Jobless Reincarnation",2021,"TV",23,"Studio Bind","none",["Adventure","Drama","Fantasy"],8.3],
+["Tokyo Revengers",2021,"TV",24,"LIDENFILMS","Shonen",["Action","Drama","Supernatural"],8.0],
+["Golden Kamuy",2018,"TV",12,"Geno Studio","Seinen",["Action","Adventure","Historical"],7.9],
+["Kingdom",2012,"TV",38,"Pierrot Plus","Seinen",["Action","Historical","Military"],8.1],
+["Yuri!!! on Ice",2016,"TV",12,"MAPPA","none",["Sports","Drama","Romance"],7.8],
+["Free! Iwatobi Swim Club",2013,"TV",12,"Kyoto Animation","none",["Sports","Drama"],7.2],
+["The Prince of Tennis",2001,"TV",178,"Trans Arts","Shonen",["Sports","Comedy"],7.3],
+["Captain Tsubasa (2018)",2018,"TV",52,"David Production","Shonen",["Sports"],7.6],
+["Initial D",1998,"TV",26,"Studio Comet","Shonen",["Action","Sports","Drama"],7.8],
+["Digimon Adventure",1999,"TV",54,"Toei Animation","Kids",["Action","Adventure","Fantasy"],7.9],
+["Cardcaptor Sakura",1998,"TV",70,"Madhouse","Shojo",["Adventure","Comedy","Fantasy","Romance"],8.2],
+["Yu Yu Hakusho",1992,"TV",112,"Studio Pierrot","Shonen",["Action","Adventure","Supernatural"],8.4],
+["Yu-Gi-Oh! Duel Monsters",2000,"TV",224,"Toei Animation","Shonen",["Adventure","Fantasy","Game"],7.5],
+["Fist of the North Star",1984,"TV",152,"Toei Animation","Seinen",["Action","Martial Arts","Post-Apocalyptic"],8.0],
+["Frieren: Beyond Journey's End",2023,"TV",28,"Madhouse","Shonen",["Adventure","Drama","Fantasy"],9.3],
+["Oshi no Ko",2023,"TV",11,"Doga Kobo","Seinen",["Drama","Mystery","Supernatural"],8.6],
+["Solo Leveling",2024,"TV",12,"A-1 Pictures","Shonen",["Action","Adventure","Fantasy"],8.3],
+["Blue Lock",2022,"TV",24,"8bit","Shonen",["Sports","Drama"],8.2],
+["The Apothecary Diaries",2023,"TV",24,"OLM","Seinen",["Mystery","Historical","Drama"],8.5],
+["Bocchi the Rock!",2022,"TV",12,"CloverWorks","Shonen",["Comedy","Music","Slice of Life"],8.8],
+["Cyberpunk: Edgerunners",2022,"TV",10,"Trigger","none",["Action","Sci-Fi","Drama"],8.6],
+["Dandadan",2024,"TV",12,"Science SARU","Shonen",["Action","Comedy","Supernatural"],8.6],
+["Kaiju No. 8",2024,"TV",12,"Production I.G","Shonen",["Action","Sci-Fi"],8.0],
+["Akudama Drive",2020,"TV",12,"Pierrot Plus","none",["Action","Sci-Fi","Thriller"],7.6],
+["Devilman Crybaby",2018,"TV",10,"Science SARU","Seinen",["Action","Horror","Supernatural"],7.9],
+["The Disastrous Life of Saiki K.",2016,"TV",120,"J.C.Staff","Shonen",["Comedy","Supernatural"],8.3],
+["Nichijou",2011,"TV",26,"Kyoto Animation","Shonen",["Comedy","Slice of Life"],8.5],
+["Barakamon",2014,"TV",12,"Kinema Citrus","Seinen",["Comedy","Slice of Life"],8.3],
+["Konosuba: God's Blessing",2016,"TV",10,"Studio Deen","none",["Comedy","Fantasy","Adventure"],8.1],
+["Attack on Titan: Final Season",2020,"TV",16,"MAPPA","Shonen",["Action","Drama","Fantasy"],8.9],
+["Demon Slayer: Entertainment District Arc",2021,"TV",11,"ufotable","Shonen",["Action","Fantasy"],8.7],
+["Jujutsu Kaisen 0",2021,"Movie",1,"MAPPA","Shonen",["Action","Fantasy","Horror"],8.5],
+["Suzume",2022,"Movie",1,"CoMix Wave Films","none",["Adventure","Drama","Fantasy"],8.2],
+["The Boy and the Heron",2023,"Movie",1,"Studio Ghibli","none",["Adventure","Drama","Fantasy"],8.5],
+["Perfect Blue",1997,"Movie",1,"Madhouse","none",["Psychological","Thriller"],8.4],
+["Paprika",2006,"Movie",1,"Madhouse","none",["Sci-Fi","Psychological"],8.0],
+["Wolf Children",2012,"Movie",1,"Studio Chizu","none",["Drama","Fantasy","Slice of Life"],8.5],
+["The Girl Who Leapt Through Time",2006,"Movie",1,"Madhouse","none",["Drama","Romance","Sci-Fi"],8.0]
+];
+
+// Convert to objects
+const DATA = ANIME.map(a=>({
+  title:a[0], year:a[1], type:a[2], episodes:a[3], studio:a[4], demo:a[5], genres:a[6], score:a[7]
+}));
+
+/* ---------------- State ---------------- */
+let mode = "daily"; // or "practice"
+let target = null;
+let guesses = [];
+let solved = false;
+let over = false;
+const MAX_GUESSES = 8;
+
+let stats = { played:0, wins:0, streak:0 };
+
+/* ---------------- Helpers ---------------- */
+function seedFromDate(d){
+  const s = d.toISOString().slice(0,10);
+  let h = 0;
+  for(let i=0;i<s.length;i++){ h = (h*31 + s.charCodeAt(i)) >>> 0; }
+  return h % DATA.length;
+}
+function dailyPuzzleNumber(d){
+  const epoch = new Date(Date.UTC(2024,0,1));
+  const diff = Math.floor((d - epoch)/86400000);
+  return Math.max(1, diff);
+}
+function pickPractice(){
+  let idx;
+  do { idx = Math.floor(Math.random()*DATA.length); }
+  while (target && DATA[idx].title === target.title && DATA.length>1);
+  return DATA[idx];
+}
+
+function startDaily(){
+  mode="daily";
+  const today = new Date();
+  target = DATA[seedFromDate(today)];
+  guesses = []; solved=false; over=false;
+  document.getElementById("modeLabel").textContent = "Daily Puzzle #" + dailyPuzzleNumber(today);
+  render();
+}
+function startPractice(){
+  mode="practice";
+  target = pickPractice();
+  guesses = []; solved=false; over=false;
+  document.getElementById("modeLabel").textContent = "Practice Round";
+  render();
+}
+
+function compareNumeric(guessVal, answerVal, closeThreshold){
+  const diff = answerVal - guessVal;
+  if(diff===0) return {cls:"g", arrow:""};
+  const close = Math.abs(diff) <= closeThreshold;
+  return {cls: close ? "y":"r", arrow: diff>0 ? "↑":"↓"};
+}
+
+function evaluateGuess(g){
+  const row = {};
+  row.type = g.type===target.type ? {cls:"g"} : {cls:"r"};
+  row.year = compareNumeric(g.year, target.year, 3);
+  row.episodes = compareNumeric(g.episodes, target.episodes, Math.max(3, Math.round(target.episodes*0.2)));
+  row.studio = g.studio===target.studio ? {cls:"g"} : {cls:"r"};
+  row.demo = g.demo===target.demo ? {cls:"g"} : {cls:"r"};
+  const shared = g.genres.filter(x=>target.genres.includes(x));
+  const allMatch = shared.length===g.genres.length && shared.length===target.genres.length;
+  row.genres = { cls: allMatch ? "g" : (shared.length>0 ? "y":"r"), count: shared.length+"/"+target.genres.length };
+  row.score = compareNumeric(g.score, target.score, 0.3);
+  return row;
+}
+
+function submitGuess(){
+  if(over) return;
+  const val = document.getElementById("guessInput").value.trim();
+  if(!val) return;
+  const found = DATA.find(a=>a.title.toLowerCase()===val.toLowerCase());
+  if(!found){
+    flashInput();
+    return;
+  }
+  if(guesses.some(x=>x.g.title===found.title)) { document.getElementById("guessInput").value=""; return; }
+  const rowEval = evaluateGuess(found);
+  guesses.push({g:found, e:rowEval});
+  document.getElementById("guessInput").value="";
+  if(found.title===target.title){
+    solved=true; over=true;
+    stats.played++; stats.wins++; stats.streak++;
+    finish(true);
+  } else if(guesses.length>=MAX_GUESSES){
+    over=true;
+    stats.played++; stats.streak=0;
+    finish(false);
+  }
+  render();
+}
+
+function flashInput(){
+  const inp = document.getElementById("guessInput");
+  inp.style.borderColor = "#ff5da2";
+  setTimeout(()=>{inp.style.borderColor="";}, 400);
+}
+
+function finish(win){
+  const res = document.getElementById("result");
+  res.style.display="block";
+  res.className = win ? "win":"lose";
+  document.getElementById("resultTitle").textContent = win ? "🎉 Got it!" : "💀 Out of guesses";
+  document.getElementById("resultSub").textContent = win
+    ? `You found "${target.title}" in ${guesses.length} guess${guesses.length>1?"es":""}.`
+    : `The answer was "${target.title}".`;
+  updateStatsUI();
+}
+
+function shareText(){
+  const lines = guesses.map(row=>{
+    const order = ["type","year","episodes","studio","demo","genres","score"];
+    return order.map(k=>{
+      const c = row.e[k].cls;
+      return c==="g"?"🟩":c==="y"?"🟨":"⬛";
+    }).join("");
+  });
+  const header = mode==="daily"
+    ? `AniDle #${dailyPuzzleNumber(new Date())} ${solved? guesses.length+"/"+MAX_GUESSES : "X/"+MAX_GUESSES}`
+    : `AniDle Practice ${solved? guesses.length+"/"+MAX_GUESSES : "X/"+MAX_GUESSES}`;
+  return header + "\n" + lines.join("\n");
+}
+
+function updateStatsUI(){
+  document.getElementById("statPlayed").textContent = stats.played;
+  document.getElementById("statWins").textContent = stats.wins;
+  document.getElementById("statStreak").textContent = stats.streak;
+}
+
+/* ---------------- Render ---------------- */
+function render(){
+  document.getElementById("guessesLeft").textContent = over
+    ? (solved? "Solved!" : "Out of guesses")
+    : (MAX_GUESSES - guesses.length) + " guesses left";
+
+  const body = document.getElementById("guessBody");
+  body.innerHTML = "";
+  guesses.forEach(row=>{
+    const g = row.g, e = row.e;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td class="title">${g.title}</td>
+      <td class="cell ${e.type.cls}">${g.type}</td>
+      <td class="cell ${e.year.cls}">${g.year} <span class="arrow">${e.year.arrow}</span></td>
+      <td class="cell ${e.episodes.cls}">${g.episodes} <span class="arrow">${e.episodes.arrow}</span></td>
+      <td class="cell ${e.studio.cls}">${g.studio}</td>
+      <td class="cell ${e.demo.cls}">${g.demo}</td>
+      <td class="cell ${e.genres.cls}">${e.genres.count}</td>
+      <td class="cell ${e.score.cls}">${g.score} <span class="arrow">${e.score.arrow}</span></td>
+    `;
+    body.appendChild(tr);
+  });
+
+  if(!over){
+    document.getElementById("result").style.display="none";
+  }
+  document.getElementById("guessInput").disabled = over;
+  document.getElementById("guessBtn").disabled = over;
+}
+
+/* ---------------- Init ---------------- */
+function fillDatalist(){
+  const dl = document.getElementById("animeOptions");
+  dl.innerHTML = DATA.map(a=>`<option value="${a.title}">`).join("");
+}
+
+document.getElementById("guessBtn").addEventListener("click", submitGuess);
+document.getElementById("guessInput").addEventListener("keydown", e=>{
+  if(e.key==="Enter") submitGuess();
+});
+document.getElementById("btnDaily").addEventListener("click", ()=>{
+  document.getElementById("btnDaily").classList.add("active");
+  document.getElementById("btnPractice").classList.remove("active");
+  startDaily();
+});
+document.getElementById("btnPractice").addEventListener("click", ()=>{
+  document.getElementById("btnPractice").classList.add("active");
+  document.getElementById("btnDaily").classList.remove("active");
+  startPractice();
+});
+document.getElementById("btnHow").addEventListener("click", ()=>{
+  const el = document.getElementById("howto");
+  el.style.display = el.style.display==="none" ? "block":"none";
+});
+document.getElementById("shareBtn").addEventListener("click", ()=>{
+  const txt = shareText();
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(()=>{
+      const btn = document.getElementById("shareBtn");
+      const old = btn.textContent;
+      btn.textContent = "✅ Copied!";
+      setTimeout(()=>btn.textContent=old, 1500);
+    }).catch(()=>fallbackCopy(txt));
+  } else {
+    fallbackCopy(txt);
+  }
+});
+function fallbackCopy(txt){
+  const ta = document.createElement("textarea");
+  ta.value = txt;
+  document.body.appendChild(ta);
+  ta.select();
+  try{ document.execCommand("copy"); }catch(e){}
+  document.body.removeChild(ta);
+  alert("Result copied to clipboard!");
+}
+
+fillDatalist();
+startDaily();
+updateStatsUI();
+</script>
+</body>
+</html>
